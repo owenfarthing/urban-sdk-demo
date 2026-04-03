@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import styles from './Tooltip.module.css';
 
@@ -30,7 +30,6 @@ export default function Tooltip({ content, delay = 0, children }: TooltipProps) 
 	const [align, setAlign] = useState<Align>('center');
 	const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const wrapperRef = useRef<HTMLDivElement>(null);
-	const tipRef = useRef<HTMLDivElement>(null);
 
 	const show = () => {
 		timerRef.current = setTimeout(() => {
@@ -59,6 +58,10 @@ export default function Tooltip({ content, delay = 0, children }: TooltipProps) 
 		setVisible(false);
 	};
 
+	useEffect(() => {
+		return () => clearTimeout(timerRef.current);
+	}, []);
+
 	const isVertical = position === 'top' || position === 'bottom';
 
 	return (
@@ -67,7 +70,6 @@ export default function Tooltip({ content, delay = 0, children }: TooltipProps) 
 			<AnimatePresence>
 				{visible && (
 					<motion.div
-						ref={tipRef}
 						className={`${styles.tip} ${POSITION_CLASS[position]} ${isVertical ? ALIGN_CLASS[align] : ''}`}
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}

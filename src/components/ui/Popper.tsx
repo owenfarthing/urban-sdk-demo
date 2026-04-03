@@ -60,6 +60,8 @@ export default function Popper({
   className,
 }: PopperProps) {
   const popperRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const [pos, setPos] = useState<{ top: number; left: number; transformOrigin: string } | null>(null);
 
   const updatePos = useCallback(() => {
@@ -69,7 +71,6 @@ export default function Popper({
 
   useEffect(() => {
     if (!open) return;
-    // Defer to next frame so the popper is rendered and measurable
     requestAnimationFrame(updatePos);
     window.addEventListener('scroll', updatePos, true);
     window.addEventListener('resize', updatePos);
@@ -88,21 +89,21 @@ export default function Popper({
         anchorEl &&
         !anchorEl.contains(e.target as Node)
       ) {
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('mousedown', handleMouseDown);
     return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [open, onClose, anchorEl]);
+  }, [open, anchorEl]);
 
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <AnimatePresence>

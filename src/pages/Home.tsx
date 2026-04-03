@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup } from 'motion/react';
 import useFetch from '../hooks/useFetch';
 import { type MapRow } from '../types/types';
@@ -87,10 +87,8 @@ export default function Home() {
 		if (action === 'refresh') refetch();
 	};
 
-	const debouncedSetQuery = useCallback(
-		debounce((val: string) => setSearchQuery(val), 500),
-		[]
-	);
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	const debouncedSetQuery = useMemo(() => debounce((val: string) => setSearchQuery(val), 500), []);
 
 	const handleSearchChange = (val: string) => {
 		setSearchInput(val);
