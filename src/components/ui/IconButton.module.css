@@ -1,0 +1,106 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 0;
+  transition: opacity var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  padding: 0;
+}
+
+.circle {
+  border-radius: var(--radius-full);
+}
+
+.square {
+  border-radius: var(--radius-sm);
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.iconButton svg {
+  width: 50%;
+  height: 50%;
+}
+
+/* Filled */
+.filled[data-accent='teal'] {
+  background: linear-gradient(135deg, var(--accent-teal), #3d9da5);
+  color: #1B1F27;
+}
+.filled[data-accent='periwinkle'] {
+  background: linear-gradient(135deg, var(--accent-periwinkle), #6b7cc5);
+  color: #1B1F27;
+}
+.filled[data-accent='steel'] {
+  background: linear-gradient(135deg, var(--accent-steel), #5f7a8b);
+  color: #1B1F27;
+}
+.filled[data-accent='peach'] {
+  background: linear-gradient(135deg, var(--accent-peach), #e5a06e);
+  color: #1B1F27;
+}
+
+/* Outlined */
+.outlined {
+  color: var(--text-primary);
+}
+.outlined[data-accent='teal'] {
+  border-color: var(--accent-teal);
+  background: rgba(86, 181, 189, 0.1);
+}
+.outlined[data-accent='periwinkle'] {
+  border-color: var(--accent-periwinkle);
+  background: rgba(134, 153, 221, 0.1);
+}
+.outlined[data-accent='steel'] {
+  border-color: var(--accent-steel);
+  background: rgba(122, 148, 165, 0.1);
+}
+.outlined[data-accent='peach'] {
+  border-color: var(--accent-peach);
+  background: rgba(255, 197, 147, 0.1);
+}
+
+/* Grayscale — matches Select trigger styling */
+.outlined[data-accent='grayscale'] {
+  border-color: var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+.outlined[data-accent='grayscale']:hover {
+  border-color: var(--border-strong);
+}
+
+/* Active state for outlined accents */
+.outlined.active[data-accent='teal'] {
+  border-color: var(--accent-teal);
+  background: rgba(86, 181, 189, 0.2);
+  color: var(--accent-teal);
+}
+.outlined.active[data-accent='periwinkle'] {
+  border-color: var(--accent-periwinkle);
+  background: rgba(134, 153, 221, 0.2);
+  color: var(--accent-periwinkle);
+}
+.outlined.active[data-accent='steel'] {
+  border-color: var(--accent-steel);
+  background: rgba(122, 148, 165, 0.2);
+  color: var(--accent-steel);
+}
+.outlined.active[data-accent='peach'] {
+  border-color: var(--accent-peach);
+  background: rgba(255, 197, 147, 0.2);
+  color: var(--accent-peach);
+}
+
+/* Active state for grayscale — use primary text color */
+.outlined.active[data-accent='grayscale'] {
+  border-color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}

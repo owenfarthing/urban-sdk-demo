@@ -1,0 +1,48 @@
+.wrapper {
+	position: relative;
+	display: inline-flex;
+}
+
+.options {
+	position: absolute;
+	display: flex;
+	gap: 6px;
+	z-index: 61;
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	background: var(--bg-surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-md);
+	cursor: pointer;
+	white-space: nowrap;
+	font-family: var(--font-data);
+	font-size: 0.75rem;
+	color: var(--text-primary);
+	transition: background-color var(--transition-fast), border-color var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+.option:hover {
+	border-color: var(--accent-teal);
+}
+
+.optionIcon {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.optionIcon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.optionLabel {
+	line-height: 1;
+}

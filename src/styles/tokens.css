@@ -1,0 +1,52 @@
+:root {
+  /* Accent colors (shared across themes) */
+  --accent-teal: #56B5BD;
+  --accent-periwinkle: #8699DD;
+  --accent-steel: #7A94A5;
+  --accent-peach: #FFC593;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Fonts */
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
+
+:root,
+[data-theme='light'] {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F5F6FA;
+  --bg-surface: #FFFFFF;
+  --text-primary: #1B1F27;
+  --text-secondary: #6B7280;
+  --border: rgba(27, 31, 39, 0.12);
+  --border-strong: rgba(27, 31, 39, 0.28);
+  --surface-float: rgba(255, 255, 255, 0.85);
+  --grid-line: rgba(27, 31, 39, 0.06);
+  --overlay: rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] {
+  --bg-primary: #1B1F27;
+  --bg-secondary: #242830;
+  --bg-surface: #2A2F3A;
+  --text-primary: #F0F2F5;
+  --text-secondary: #9CA3AF;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --surface-float: rgba(36, 40, 48, 0.85);
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,20 @@
+.image {
+  display: block;
+  object-fit: cover;
+}
+
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+}
+
+.fallbackIcon {
+  width: 40%;
+  height: 40%;
+  max-width: 64px;
+  max-height: 64px;
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
