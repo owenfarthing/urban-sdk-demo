@@ -76,6 +76,20 @@
   width: 100%;
 }
 
+.filterPopper {
+  width: 280px;
+}
+
+.filterStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterStack > * {
+  width: 100%;
+}
+
 @media (max-width: 768px) {
   .main {
     padding: 24px 16px 96px;
@@ -83,11 +97,5 @@
 
   .cardGrid {
     gap: 24px;
-  }
-
-  .zoomControl {
-    bottom: 16px;
-    right: 16px;
-    width: 160px;
   }
 }

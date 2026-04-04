@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { ALL_VALUE } from '../../config/constants';
@@ -31,7 +31,6 @@ interface SelectProps {
   className?: string;
 }
 
-
 export default function Select({
   options: rawOptions,
   value,
@@ -50,6 +49,7 @@ export default function Select({
   className,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const options = useMemo(() => {
@@ -57,10 +57,10 @@ export default function Select({
     return rawOptions;
   }, [rawOptions, includeAll, allLabel]);
 
-  const selectedValues = useMemo(() => {
-    if (multi) return Array.isArray(value) ? value : [value];
-    return Array.isArray(value) ? value : [value];
-  }, [value, multi]);
+  const selectedValues = useMemo(
+    () => (Array.isArray(value) ? value : [value]),
+    [value],
+  );
 
   const isAllSelected = selectedValues.includes(ALL_VALUE);
 
@@ -92,6 +92,49 @@ export default function Select({
     return selectedValues.includes(optionValue);
   };
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setActiveIndex(0);
+      } else {
+        setActiveIndex((i) => Math.min(i + 1, options.length - 1));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (open) setActiveIndex((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setActiveIndex(0);
+      } else if (options[activeIndex]) {
+        handleSelect(options[activeIndex].value);
+      }
+    } else if (e.key === 'Escape') {
+      if (open) {
+        e.preventDefault();
+        setOpen(false);
+      }
+    } else if (e.key === 'Home') {
+      if (open) {
+        e.preventDefault();
+        setActiveIndex(0);
+      }
+    } else if (e.key === 'End') {
+      if (open) {
+        e.preventDefault();
+        setActiveIndex(options.length - 1);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (open) setActiveIndex(0);
+  }, [open]);
+
   useEffect(() => {
     const handleMouseDown = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
@@ -103,7 +146,17 @@ export default function Select({
   }, []);
 
   const trigger = (
-    <button className={styles.trigger} onClick={() => !disabled && setOpen((v) => !v)} disabled={disabled} type="button">
+    <button
+      className={styles.trigger}
+      onClick={() => !disabled && setOpen((v) => !v)}
+      onKeyDown={handleKeyDown}
+      disabled={disabled}
+      type="button"
+      role="combobox"
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      aria-label={label ?? placeholder}
+    >
       <span className={styles.triggerText}>{displayText}</span>
       <ChevronIcon className={styles.chevron} />
     </button>
@@ -117,18 +170,24 @@ export default function Select({
         {open && (
           <motion.div
             className={`${styles.dropdown} ${styles[`align_${menuAlign}`]}`}
+            role="listbox"
+            aria-multiselectable={multi || undefined}
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
           >
-            {options.map((option) => {
+            {options.map((option, i) => {
               const selected = isOptionSelected(option.value);
+              const isActive = i === activeIndex;
               return (
                 <div
                   key={option.value}
-                  className={`${styles.option} ${selected ? styles.optionSelected : ''}`}
+                  role="option"
+                  aria-selected={selected}
+                  className={`${styles.option} ${selected ? styles.optionSelected : ''} ${isActive ? styles.optionActive : ''}`}
                   onMouseDown={() => handleSelect(option.value)}
+                  onMouseEnter={() => setActiveIndex(i)}
                 >
                   {multi && (
                     <span className={`${styles.checkbox} ${selected ? styles.checkboxChecked : ''}`}>

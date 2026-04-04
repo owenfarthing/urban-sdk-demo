@@ -4,6 +4,7 @@ export { default as CheckIcon } from './CheckIcon';
 export { default as ChevronIcon } from './ChevronIcon';
 export { default as CloseIcon } from './CloseIcon';
 export { default as DataSourceIcon } from './DataSourceIcon';
+export { default as FilterIcon } from './FilterIcon';
 export { default as HeartIcon } from './HeartIcon';
 export { default as ImageIcon } from './ImageIcon';
 export { default as MapPinIcon } from './MapPinIcon';

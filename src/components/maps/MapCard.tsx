@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import type { MapRow } from '../../types/types';
 import { ArrowRightIcon, DataSourceIcon } from '../icons';
 import Image from '../ui/Image';
-import IconButton from '../ui/IconButton';
 import Skeleton from '../ui/Skeleton';
 import styles from './MapCard.module.css';
 
@@ -20,9 +19,10 @@ export default function MapCard({ id, label, imageUrl, description, subLabel, zo
 	const imageHeight = BASE_IMAGE_HEIGHT * zoom;
 
 	return (
-		<motion.div
+		<motion.button
 			layout
 			layoutId={id}
+			type="button"
 			className={styles.card}
 			style={{ width, fontSize: `${zoom}rem` }}
 			initial={{ opacity: 0 }}
@@ -31,21 +31,12 @@ export default function MapCard({ id, label, imageUrl, description, subLabel, zo
 			whileHover={{ y: -4 }}
 			transition={{ layout: { type: 'spring', stiffness: 300, damping: 30 }, duration: 0.3 }}
 			onClick={() => navigate(`/maps/${id}`)}
+			aria-label={`View ${label}`}
 		>
 			<div className={styles.imageWrapper} style={{ height: imageHeight }}>
 				<Image src={imageUrl} alt={description} width="100%" height="100%" />
 				<div className={styles.arrowOverlay}>
-					<IconButton
-						variant="filled"
-						accent="primary"
-						size="md"
-						icon={<ArrowRightIcon />}
-						onClick={(e) => {
-							e.stopPropagation();
-							e.preventDefault();
-							navigate(`/maps/${id}`);
-						}}
-					/>
+					<ArrowRightIcon className={styles.arrowIcon} />
 				</div>
 			</div>
 			<div className={styles.content}>
@@ -56,7 +47,7 @@ export default function MapCard({ id, label, imageUrl, description, subLabel, zo
 				<DataSourceIcon className={styles.sourceIcon} />
 				<span className={styles.sourceText}>{subLabel || 'N/A'}</span>
 			</div>
-		</motion.div>
+		</motion.button>
 	);
 }
 

@@ -40,6 +40,7 @@ export default forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   const button = (
     <motion.button
       ref={ref}
+      type="button"
       className={`${styles.button} ${styles[variant]} ${styles[size]} ${className ?? ''}`}
       data-accent={accent}
       onClick={onClick}

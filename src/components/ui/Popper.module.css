@@ -8,5 +8,4 @@
   box-shadow: var(--shadow-md);
   max-width: 90vw;
   max-height: 85vh;
-  overflow-y: auto;
 }

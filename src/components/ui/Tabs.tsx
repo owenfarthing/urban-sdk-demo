@@ -19,12 +19,14 @@ interface TabsProps {
 export default function Tabs({ tabs, value, onChange, accent = 'teal' }: TabsProps) {
   const id = useId();
   return (
-    <div className={styles.tabs}>
+    <div className={styles.tabs} role="tablist">
       {tabs.map((tab) => {
         const isActive = tab.value === value;
         return (
           <button
             key={tab.value}
+            role="tab"
+            aria-selected={isActive}
             className={`${styles.tab} ${isActive ? styles.active : ''} ${tab.disabled ? styles.disabled : ''}`}
             data-accent={accent}
             onClick={() => onChange(tab.value)}

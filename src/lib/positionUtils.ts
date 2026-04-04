@@ -44,6 +44,58 @@ export function getPositionStyle(direction: Direction): Record<string, string | 
 	return style;
 }
 
+const PIXEL_OFFSET = 8;
+
+interface Size {
+	width: number;
+	height: number;
+}
+
+interface PixelPosition {
+	top: number;
+	left: number;
+	transformOrigin: string;
+}
+
+export function getPositionInPixels(
+	anchor: { top: number; left: number; right: number; bottom: number; width: number; height: number },
+	popper: Size,
+	direction: Direction,
+): PixelPosition {
+	const { axis, align } = parseDirection(direction);
+	const base = direction.startsWith('top')
+		? 'top'
+		: direction.startsWith('bottom')
+			? 'bottom'
+			: direction;
+
+	let top = 0;
+	let left = 0;
+	let transformOrigin = 'center center';
+
+	if (axis === 'vertical') {
+		top = base === 'top' ? anchor.top - popper.height - PIXEL_OFFSET : anchor.bottom + PIXEL_OFFSET;
+
+		if (align === 'center') {
+			left = anchor.left + anchor.width / 2 - popper.width / 2;
+		} else if (align === 'start') {
+			left = anchor.left;
+		} else {
+			left = anchor.right - popper.width;
+		}
+
+		const originY = base === 'top' ? 'bottom' : 'top';
+		const originX = align === 'center' ? 'center' : align === 'start' ? 'left' : 'right';
+		transformOrigin = `${originX} ${originY}`;
+	} else {
+		top = anchor.top + anchor.height / 2 - popper.height / 2;
+		left = base === 'left' ? anchor.left - popper.width - PIXEL_OFFSET : anchor.right + PIXEL_OFFSET;
+		transformOrigin = base === 'left' ? 'center right' : 'center left';
+	}
+
+	return { top, left, transformOrigin };
+}
+
 export function autoPosition(rect: DOMRect): { position: 'top' | 'bottom' | 'left' | 'right'; align: Align } {
 	let position: 'top' | 'bottom' | 'left' | 'right';
 	if (rect.top < 40) position = 'bottom';
