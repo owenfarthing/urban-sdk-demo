@@ -52,7 +52,7 @@ export default forwardRef<HTMLButtonElement, IconButtonProps>(function IconButto
       ref={ref}
       className={`${styles.iconButton} ${styles[variant]} ${styles[shape]} ${active ? styles.active : ''} ${className ?? ''}`}
       data-accent={accent}
-      aria-label={ariaLabel ?? tooltip}
+      aria-label={ariaLabel || tooltip || undefined}
       onClick={onClick}
       disabled={disabled}
       style={{ width: px, height: px }}

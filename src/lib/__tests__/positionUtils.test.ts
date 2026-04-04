@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { DIRECTION_OFFSET, parseDirection, getPositionStyle, autoPosition } from '../positionUtils';
+import { DIRECTION_OFFSET, parseDirection, getPositionStyle, autoPosition, getBasePlacement } from '../positionUtils';
 
 describe('DIRECTION_OFFSET', () => {
 	it('returns upward offset for top variants', () => {
@@ -21,6 +21,28 @@ describe('DIRECTION_OFFSET', () => {
 
 	it('covers all 8 directions', () => {
 		expect(Object.keys(DIRECTION_OFFSET)).toHaveLength(8);
+	});
+});
+
+describe('getBasePlacement', () => {
+	it('returns "top" for top variants', () => {
+		expect(getBasePlacement('top')).toBe('top');
+		expect(getBasePlacement('top-left')).toBe('top');
+		expect(getBasePlacement('top-right')).toBe('top');
+	});
+
+	it('returns "bottom" for bottom variants', () => {
+		expect(getBasePlacement('bottom')).toBe('bottom');
+		expect(getBasePlacement('bottom-left')).toBe('bottom');
+		expect(getBasePlacement('bottom-right')).toBe('bottom');
+	});
+
+	it('returns "left" for left', () => {
+		expect(getBasePlacement('left')).toBe('left');
+	});
+
+	it('returns "right" for right', () => {
+		expect(getBasePlacement('right')).toBe('right');
 	});
 });
 

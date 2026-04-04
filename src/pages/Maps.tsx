@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import useMaps from '../hooks/react-query/useMaps';
-import useMediaQuery from '../hooks/useMediaQuery';
-import { ALL_VALUE, DEV_OPTIONS } from '../config/constants';
+import { useIsMobile } from '../hooks/useMediaQuery';
+import { ALL_VALUE } from '../config/constants';
 import { debounce } from '../lib/utils';
 import {
 	dedupeMapRows,
@@ -12,7 +12,7 @@ import {
 	sortMapRows,
 	type SortState,
 } from '../lib/mapUtils';
-import { WrenchIcon, SortIcon, MapPinIcon, FilterIcon } from '../components/icons';
+import { SortIcon, MapPinIcon, FilterIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import IconButton from '../components/ui/IconButton';
 import Card from '../components/ui/Card';
@@ -21,7 +21,7 @@ import TextField from '../components/ui/TextField';
 import Select, { type SelectOption } from '../components/ui/Select';
 import Popper from '../components/ui/Popper';
 import MapCard, { MapCardSkeleton } from '../components/maps/MapCard';
-import SpeedDial from '../components/ui/SpeedDial';
+import DevSpeedDial from '../components/maps/DevSpeedDial';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorThrower from '../components/ui/ErrorThrower';
 import styles from './Maps.module.css';
@@ -32,8 +32,8 @@ const MAX_ZOOM = 1.3;
 const SORT_CYCLE: SortState[] = ['none', 'asc', 'desc'];
 
 export default function Maps() {
-	const { data, error, isFetching, refetch } = useMaps();
-	const isMobile = useMediaQuery('(max-width: 768px)');
+	const { data, error, isLoading } = useMaps();
+	const isMobile = useIsMobile();
 	const [zoomPct, setZoomPct] = useState(50);
 	const [searchInput, setSearchInput] = useState('');
 	const [searchQuery, setSearchQuery] = useState('');
@@ -55,12 +55,6 @@ export default function Maps() {
 		document.addEventListener('keydown', handleKeyDown);
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	}, []);
-
-	const handleDevAction = (value: unknown) => {
-		const action = value as string;
-		if (action === 'error') setDevError(true);
-		if (action === 'refresh') refetch();
-	};
 
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const debouncedSetQuery = useMemo(() => debounce((val: string) => setSearchQuery(val), 500), []);
@@ -84,7 +78,7 @@ export default function Maps() {
 	}, [dedupedData, searchQuery, selectedSources, sortState]);
 
 	const zoom = MIN_ZOOM + (zoomPct / 100) * (MAX_ZOOM - MIN_ZOOM);
-	const controlsDisabled = isFetching || devError || !!error;
+	const controlsDisabled = isLoading || devError || !!error;
 
 	const sortButton = (
 		<IconButton
@@ -185,7 +179,7 @@ export default function Maps() {
 					)}
 					<LayoutGroup>
 						<div className={styles.cardGrid}>
-							{isFetching ? (
+							{isLoading ? (
 								Array.from({ length: 6 }, (_, i) => <MapCardSkeleton key={i} zoom={zoom} />)
 							) : (
 								<AnimatePresence>
@@ -207,17 +201,7 @@ export default function Maps() {
 			)}
 
 			<div className={styles.devDial}>
-				<SpeedDial
-					icon={<WrenchIcon />}
-					options={DEV_OPTIONS}
-					onSelect={handleDevAction}
-					direction="top-left"
-					closeOnSelect={false}
-					tooltip="Developer actions [⌘+D]"
-					shortcutKey="d"
-					tooltipDirection="right"
-					iconButtonProps={{ variant: 'outlined', accent: 'teal', shape: 'circle' }}
-				/>
+				<DevSpeedDial onErrorRequest={() => setDevError(true)} accent="teal" />
 			</div>
 		</motion.div>
 	);

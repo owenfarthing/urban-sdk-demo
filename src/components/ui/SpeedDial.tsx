@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { DIRECTION_OFFSET, parseDirection, getPositionStyle } from '../../lib/positionUtils';
+import useClickOutside from '../../hooks/useClickOutside';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import IconButton from './IconButton';
 import type { Accent, Size } from './Button';
 import styles from './SpeedDial.module.css';
@@ -54,24 +56,9 @@ export default function SpeedDial({
 	const dir = DIRECTION_OFFSET[direction];
 	const { axis } = parseDirection(direction);
 
-	useEffect(() => {
-		const handleMouseDown = (e: MouseEvent) => {
-			if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-				setOpen(false);
-			}
-		};
-		document.addEventListener('mousedown', handleMouseDown);
-		return () => document.removeEventListener('mousedown', handleMouseDown);
-	}, []);
-
-	useEffect(() => {
-		if (!open) return;
-		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') setOpen(false);
-		};
-		document.addEventListener('keydown', handleKey);
-		return () => document.removeEventListener('keydown', handleKey);
-	}, [open]);
+	const closeDial = useCallback(() => setOpen(false), []);
+	useClickOutside(wrapperRef, closeDial, open);
+	useEscapeKey(closeDial, open);
 
 	useEffect(() => {
 		if (!shortcutKey) return;

@@ -1,6 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-
-type Theme = 'light' | 'dark';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { getDefaultThemeForHour, type Theme } from '../lib/themeUtils';
 
 interface ThemeContextValue {
   theme: Theme;
@@ -10,16 +9,27 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function readStoredTheme(): Theme | null {
+  const stored = localStorage.getItem('theme');
+  return stored === 'light' || stored === 'dark' ? stored : null;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem('theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-    const hour = new Date().getHours();
-    return (hour >= 6 && hour < 18) ? 'light' : 'dark';
+    return readStoredTheme() ?? getDefaultThemeForHour(new Date().getHours());
   });
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      // Only persist on first render if the stored value doesn't match
+      if (readStoredTheme() !== theme) {
+        localStorage.setItem('theme', theme);
+      }
+      return;
+    }
     localStorage.setItem('theme', theme);
   }, [theme]);
 

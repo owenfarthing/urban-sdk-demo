@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { getPositionInPixels } from '../../lib/positionUtils';
+import useClickOutside from '../../hooks/useClickOutside';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import styles from './Popper.module.css';
 
 interface PopperProps {
@@ -24,6 +26,8 @@ export default function Popper({
   className,
 }: PopperProps) {
   const popperRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLElement | null>(anchorEl);
+  anchorRef.current = anchorEl;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [pos, setPos] = useState<{ top: number; left: number; transformOrigin: string } | null>(null);
@@ -46,30 +50,9 @@ export default function Popper({
     };
   }, [open, updatePos]);
 
-  useEffect(() => {
-    if (!open || disableClickAway) return;
-    const handleMouseDown = (e: MouseEvent) => {
-      if (
-        popperRef.current &&
-        !popperRef.current.contains(e.target as Node) &&
-        anchorEl &&
-        !anchorEl.contains(e.target as Node)
-      ) {
-        onCloseRef.current();
-      }
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [open, anchorEl, disableClickAway]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [open]);
+  const handleClose = useCallback(() => onCloseRef.current(), []);
+  useClickOutside([popperRef, anchorRef], handleClose, open && !disableClickAway);
+  useEscapeKey(handleClose, open);
 
   return (
     <AnimatePresence>
@@ -81,7 +64,9 @@ export default function Popper({
             top: pos?.top ?? -9999,
             left: pos?.left ?? -9999,
             transformOrigin: pos?.transformOrigin,
+            visibility: pos ? 'visible' : 'hidden',
           }}
+          aria-hidden={pos ? undefined : true}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.6 }}
