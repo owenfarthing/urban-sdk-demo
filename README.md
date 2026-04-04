@@ -88,6 +88,9 @@ src/
 
 ## Technical Decisions
 
+### On Mapbox and the individual map view
+I am currently spinning up on Mapbox, but since data was included for a map config and feature sets, I decided to add some simple layers mapping the feature sets for each map card. The `Filters (coming soon)` tab in the `Details` panel would contain filters specific to map data. Since the data types often differ (polygons, lines, points, etc) and the story for each map is different, I would want to spend more time understanding each map before writing a solution for the `Filters` tab with useful filters a user could apply to interact with the map.
+
 ### On Vite
 I used to use CRA back in the day, but Vite is a much lighter-weight solution that runs quickly, has few dependencies, and seems to be the new norm for frontend development. I’ve been using it for a few years now, and no complaints so far.
 
