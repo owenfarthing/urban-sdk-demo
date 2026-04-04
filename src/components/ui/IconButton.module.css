@@ -51,19 +51,19 @@
 }
 .outlined[data-accent='teal'] {
   border-color: var(--accent-teal);
-  background: rgba(86, 181, 189, 0.1);
+  background: var(--outlined-teal);
 }
 .outlined[data-accent='periwinkle'] {
   border-color: var(--accent-periwinkle);
-  background: rgba(134, 153, 221, 0.1);
+  background: var(--outlined-periwinkle);
 }
 .outlined[data-accent='steel'] {
   border-color: var(--accent-steel);
-  background: rgba(122, 148, 165, 0.1);
+  background: var(--outlined-steel);
 }
 .outlined[data-accent='peach'] {
   border-color: var(--accent-peach);
-  background: rgba(255, 197, 147, 0.1);
+  background: var(--outlined-peach);
 }
 
 /* Grayscale — matches Select trigger styling */

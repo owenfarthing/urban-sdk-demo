@@ -6,6 +6,7 @@ export { default as CloseIcon } from './CloseIcon';
 export { default as DataSourceIcon } from './DataSourceIcon';
 export { default as HeartIcon } from './HeartIcon';
 export { default as ImageIcon } from './ImageIcon';
+export { default as MapPinIcon } from './MapPinIcon';
 export { default as MoonIcon } from './MoonIcon';
 export { default as RecenterIcon } from './RecenterIcon';
 export { default as SortIcon } from './SortIcon';

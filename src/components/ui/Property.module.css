@@ -1,0 +1,38 @@
+.property {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  gap: 16px;
+}
+
+.label {
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.value {
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.link {
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+.link:hover {
+  opacity: 0.7;
+}
+
+.teal { color: var(--accent-teal); }
+.periwinkle { color: var(--accent-periwinkle); }
+.steel { color: var(--accent-steel); }
+.peach { color: var(--accent-peach); }

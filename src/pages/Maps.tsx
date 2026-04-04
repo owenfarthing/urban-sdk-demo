@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import useMaps from '../hooks/react-query/useMaps';
 import { ALL_VALUE, DEV_OPTIONS } from '../config/constants';
 import { debounce } from '../lib/utils';
-import { WrenchIcon, SortIcon } from '../components/icons';
+import { WrenchIcon, SortIcon, MapPinIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import IconButton from '../components/ui/IconButton';
 import Card from '../components/ui/Card';
@@ -23,7 +23,7 @@ type SortState = 'none' | 'asc' | 'desc';
 const SORT_CYCLE: SortState[] = ['none', 'asc', 'desc'];
 
 export default function Maps() {
-	const { data, error, isLoading, refetch } = useMaps();
+	const { data, error, isFetching, refetch } = useMaps();
 	const [zoomPct, setZoomPct] = useState(50);
 	const [searchInput, setSearchInput] = useState('');
 	const [searchQuery, setSearchQuery] = useState('');
@@ -92,7 +92,7 @@ export default function Maps() {
 	}, [dedupedData, searchQuery, selectedSources, sortState]);
 
 	const zoom = MIN_ZOOM + (zoomPct / 100) * (MAX_ZOOM - MIN_ZOOM);
-	const controlsDisabled = isLoading || devError || !!error;
+	const controlsDisabled = isFetching || devError || !!error;
 
 	return (
 		<motion.div
@@ -103,7 +103,11 @@ export default function Maps() {
 			transition={{ duration: 0.25 }}
 		>
 			<AppHeader
-				left={<h1 className={styles.headerTitle}>Urban SDK Demo</h1>}
+				left={
+					<h1 className={styles.headerTitle}>
+						<MapPinIcon className={styles.headerIcon} /> Urban SDK Demo
+					</h1>
+				}
 				right={
 					<div className={styles.headerRight}>
 						<IconButton
@@ -152,7 +156,7 @@ export default function Maps() {
 					)}
 					<LayoutGroup>
 						<div className={styles.cardGrid}>
-							{isLoading ? (
+							{isFetching ? (
 								Array.from({ length: 6 }, (_, i) => <MapCardSkeleton key={i} zoom={zoom} />)
 							) : (
 								<AnimatePresence>
@@ -180,7 +184,7 @@ export default function Maps() {
 					closeOnSelect={false}
 					tooltip="Developer actions"
 					tooltipDirection="right"
-					iconButtonProps={{ variant: 'filled', accent: 'primary', shape: 'circle' }}
+					iconButtonProps={{ variant: 'outlined', accent: 'teal', shape: 'circle' }}
 				/>
 			</div>
 		</motion.div>
