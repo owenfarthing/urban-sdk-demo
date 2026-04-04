@@ -1,5 +1,6 @@
-import { useRef, useCallback, useEffect, useState, useId } from 'react';
+import { useRef, useEffect, useState, useId } from 'react';
 import type { Direction } from '../../types/types';
+import { resolveSliderValueFromRatio, stepSliderValue } from '../../lib/sliderUtils';
 import type { Accent } from './Button';
 import Tooltip from './Tooltip';
 import styles from './Slider.module.css';
@@ -46,18 +47,13 @@ export default function Slider({
 
   const pct = ((value - min) / (max - min)) * 100;
 
-  const resolve = useCallback(
-    (clientX: number) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
-      const raw = min + ratio * (max - min);
-      const stepped = Math.round(raw / step) * step;
-      onChange(Math.min(Math.max(stepped, min), max));
-    },
-    [min, max, step, onChange],
-  );
+  const resolve = (clientX: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = (clientX - rect.left) / rect.width;
+    onChange(resolveSliderValueFromRatio(ratio, { min, max, step }));
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (disabled) return;
@@ -76,9 +72,10 @@ export default function Slider({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (disabled) return;
+    const bounds = { min, max, step };
     let next = value;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(value + step, max);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(value - step, min);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = stepSliderValue(value, 1, bounds);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = stepSliderValue(value, -1, bounds);
     else if (e.key === 'Home') next = min;
     else if (e.key === 'End') next = max;
     else return;

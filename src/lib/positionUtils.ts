@@ -11,6 +11,14 @@ export const DIRECTION_OFFSET: Record<Direction, { x: number; y: number }> = {
 	right: { x: 1, y: 0 },
 };
 
+export type BasePlacement = 'top' | 'bottom' | 'left' | 'right';
+
+export function getBasePlacement(dir: Direction): BasePlacement {
+	if (dir.startsWith('top')) return 'top';
+	if (dir.startsWith('bottom')) return 'bottom';
+	return dir as BasePlacement;
+}
+
 export function parseDirection(dir: Direction): { axis: 'vertical' | 'horizontal'; align: Align } {
 	if (dir === 'left' || dir === 'right') return { axis: 'horizontal', align: 'center' };
 	if (dir.endsWith('-left')) return { axis: 'vertical', align: 'start' };
@@ -20,7 +28,7 @@ export function parseDirection(dir: Direction): { axis: 'vertical' | 'horizontal
 
 export function getPositionStyle(direction: Direction): Record<string, string | number> {
 	const { axis, align } = parseDirection(direction);
-	const base = direction.startsWith('top') ? 'top' : direction.startsWith('bottom') ? 'bottom' : direction;
+	const base = getBasePlacement(direction);
 	const anchorProp = base === 'top' ? 'bottom' : base === 'bottom' ? 'top' : base === 'left' ? 'right' : 'left';
 
 	const style: Record<string, string | number> = { [anchorProp]: '100%' };
@@ -63,11 +71,7 @@ export function getPositionInPixels(
 	direction: Direction,
 ): PixelPosition {
 	const { axis, align } = parseDirection(direction);
-	const base = direction.startsWith('top')
-		? 'top'
-		: direction.startsWith('bottom')
-			? 'bottom'
-			: direction;
+	const base = getBasePlacement(direction);
 
 	let top = 0;
 	let left = 0;
@@ -96,8 +100,8 @@ export function getPositionInPixels(
 	return { top, left, transformOrigin };
 }
 
-export function autoPosition(rect: DOMRect): { position: 'top' | 'bottom' | 'left' | 'right'; align: Align } {
-	let position: 'top' | 'bottom' | 'left' | 'right';
+export function autoPosition(rect: DOMRect): { position: BasePlacement; align: Align } {
+	let position: BasePlacement;
 	if (rect.top < 40) position = 'bottom';
 	else if (rect.bottom > window.innerHeight - 40) position = 'top';
 	else if (rect.left < 40 && rect.right < window.innerWidth - 40) position = 'right';

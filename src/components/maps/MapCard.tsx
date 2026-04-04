@@ -40,8 +40,8 @@ export default function MapCard({ id, label, imageUrl, description, subLabel, zo
 				</div>
 			</div>
 			<div className={styles.content}>
-				<h3 className={styles.label}>{label}</h3>
-				<p className={styles.description}>{description}</p>
+				<span className={styles.label}>{label}</span>
+				<span className={styles.description}>{description}</span>
 			</div>
 			<div className={styles.source}>
 				<DataSourceIcon className={styles.sourceIcon} />

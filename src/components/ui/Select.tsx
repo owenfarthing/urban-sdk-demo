@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { ALL_VALUE } from '../../config/constants';
 import { resolveMultiSelect } from '../../lib/selectUtils';
+import useClickOutside from '../../hooks/useClickOutside';
 import { ChevronIcon, CheckIcon } from '../icons';
 import Tooltip from './Tooltip';
 import styles from './Select.module.css';
@@ -132,18 +133,13 @@ export default function Select({
   };
 
   useEffect(() => {
-    if (open) setActiveIndex(0);
+    if (!open) return;
+    const frame = requestAnimationFrame(() => setActiveIndex(0));
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
-  useEffect(() => {
-    const handleMouseDown = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, []);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useClickOutside(wrapperRef, closeMenu);
 
   const trigger = (
     <button
