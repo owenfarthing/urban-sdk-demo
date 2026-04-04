@@ -4,12 +4,6 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <title>urban-sdk-demo</title>
-  </head>
-  <body>
     <script>
       (function() {
         var t = localStorage.getItem('theme');
@@ -18,8 +12,28 @@
           t = (h >= 6 && h < 18) ? 'light' : 'dark';
         }
         document.documentElement.setAttribute('data-theme', t);
+        var bg = t === 'dark' ? '#05060a' : '#f5f6f8';
+        var fg = t === 'dark' ? '#f5f6f8' : '#05060a';
+        document.documentElement.style.backgroundColor = bg;
+        document.documentElement.style.color = fg;
       })();
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      .skip-link {
+        position: absolute;
+        top: -100%;
+        left: 16px;
+      }
+      .skip-link:focus {
+        top: 16px;
+      }
+    </style>
+    <title>urban-sdk-demo</title>
+  </head>
+  <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
