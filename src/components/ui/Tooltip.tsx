@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction, Align } from '../../types/types';
 import { parseDirection, autoPosition } from '../../lib/positionUtils';
@@ -27,6 +27,7 @@ const ALIGN_CLASS: Record<Align, string> = {
 };
 
 export default function Tooltip({ content, delay = 0, direction, children }: TooltipProps) {
+	const tooltipId = useId();
 	const [visible, setVisible] = useState(false);
 	const [position, setPosition] = useState<Position>('top');
 	const [align, setAlign] = useState<Align>('center');
@@ -62,11 +63,21 @@ export default function Tooltip({ content, delay = 0, direction, children }: Too
 	const isVertical = position === 'top' || position === 'bottom';
 
 	return (
-		<div ref={wrapperRef} className={styles.wrapper} onMouseEnter={show} onMouseLeave={hide}>
+		<div
+			ref={wrapperRef}
+			className={styles.wrapper}
+			onMouseEnter={show}
+			onMouseLeave={hide}
+			onFocus={show}
+			onBlur={hide}
+			aria-describedby={visible && content ? tooltipId : undefined}
+		>
 			{children}
 			<AnimatePresence>
 				{visible && (
 					<motion.div
+						id={tooltipId}
+						role="tooltip"
 						className={`${styles.tip} ${POSITION_CLASS[position]} ${isVertical ? ALIGN_CLASS[align] : ''}`}
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}

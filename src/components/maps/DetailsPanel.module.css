@@ -20,6 +20,18 @@
   overflow-y: auto;
 }
 
+@media (max-width: 768px) {
+  .wrapper {
+    top: 12px;
+    left: 12px;
+  }
+
+  .pane {
+    width: calc(100vw - 24px);
+    max-width: 320px;
+  }
+}
+
 .content {
   display: flex;
   flex-direction: column;

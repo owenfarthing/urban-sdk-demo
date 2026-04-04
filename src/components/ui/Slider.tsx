@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useState, useId } from 'react';
 import type { Direction } from '../../types/types';
 import type { Accent } from './Button';
 import Tooltip from './Tooltip';
@@ -40,6 +40,7 @@ export default function Slider({
   tooltipDirection,
   className,
 }: SliderProps) {
+  const sliderId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -73,6 +74,18 @@ export default function Slider({
 
   const onPointerUp = () => setDragging(false);
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    let next = value;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(value + step, max);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(value - step, min);
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    else return;
+    e.preventDefault();
+    onChange(next);
+  };
+
   useEffect(() => {
     if (!dragging) return;
     const up = () => setDragging(false);
@@ -92,15 +105,23 @@ export default function Slider({
     >
       <div className={styles.fill} style={{ width: `${pct}%`, backgroundColor: color }} />
       <div
+        id={sliderId}
         className={styles.handle}
         style={{ left: `${pct}%`, borderColor: color }}
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-valuenow={value}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-label={label ?? tooltip}
+        onKeyDown={onKeyDown}
       />
     </div>
   );
 
   return (
     <div className={`${styles.wrapper} ${disabled ? styles.disabled : ''} ${className ?? ''}`}>
-      {label && <label className={styles.label}>{label}</label>}
+      {label && <label htmlFor={sliderId} className={styles.label}>{label}</label>}
       {tooltip ? <Tooltip content={tooltip} delay={tooltipDelay} direction={tooltipDirection}>{trackEl}</Tooltip> : trackEl}
     </div>
   );

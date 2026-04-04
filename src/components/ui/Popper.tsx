@@ -1,55 +1,17 @@
 import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import type { Direction } from '../../types/types';
+import { getPositionInPixels } from '../../lib/positionUtils';
 import styles from './Popper.module.css';
-
-type Placement = 'top' | 'bottom' | 'left' | 'right';
 
 interface PopperProps {
   open: boolean;
   onClose: () => void;
   anchorEl: HTMLElement | null;
-  placement?: Placement;
+  placement?: Direction;
   disableClickAway?: boolean;
   children: ReactNode;
   className?: string;
-}
-
-const OFFSET = 8;
-
-function getPosition(anchor: HTMLElement, placement: Placement, popper: HTMLElement) {
-  const a = anchor.getBoundingClientRect();
-  const p = popper.getBoundingClientRect();
-
-  const origins: Record<Placement, string> = {
-    top: 'bottom center',
-    bottom: 'top center',
-    left: 'center right',
-    right: 'center left',
-  };
-
-  let top: number;
-  let left: number;
-
-  switch (placement) {
-    case 'top':
-      top = a.top - p.height - OFFSET;
-      left = a.left + a.width / 2 - p.width / 2;
-      break;
-    case 'bottom':
-      top = a.bottom + OFFSET;
-      left = a.left + a.width / 2 - p.width / 2;
-      break;
-    case 'left':
-      top = a.top + a.height / 2 - p.height / 2;
-      left = a.left - p.width - OFFSET;
-      break;
-    case 'right':
-      top = a.top + a.height / 2 - p.height / 2;
-      left = a.right + OFFSET;
-      break;
-  }
-
-  return { top, left, transformOrigin: origins[placement] };
 }
 
 export default function Popper({
@@ -68,7 +30,9 @@ export default function Popper({
 
   const updatePos = useCallback(() => {
     if (!anchorEl || !popperRef.current) return;
-    setPos(getPosition(anchorEl, placement, popperRef.current));
+    const anchorRect = anchorEl.getBoundingClientRect();
+    const popper = { width: popperRef.current.offsetWidth, height: popperRef.current.offsetHeight };
+    setPos(getPositionInPixels(anchorRect, popper, placement));
   }, [anchorEl, placement]);
 
   useEffect(() => {

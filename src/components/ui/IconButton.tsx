@@ -20,6 +20,7 @@ interface IconButtonProps {
   tooltip?: string;
   tooltipDelay?: number;
   tooltipDirection?: Direction;
+  'aria-label'?: string;
   animation?: { animate: TargetAndTransition; transition?: Transition };
   className?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -38,6 +39,7 @@ export default forwardRef<HTMLButtonElement, IconButtonProps>(function IconButto
     tooltip,
     tooltipDelay = 300,
     tooltipDirection,
+    'aria-label': ariaLabel,
     animation,
     className,
   },
@@ -50,6 +52,7 @@ export default forwardRef<HTMLButtonElement, IconButtonProps>(function IconButto
       ref={ref}
       className={`${styles.iconButton} ${styles[variant]} ${styles[shape]} ${active ? styles.active : ''} ${className ?? ''}`}
       data-accent={accent}
+      aria-label={ariaLabel ?? tooltip}
       onClick={onClick}
       disabled={disabled}
       style={{ width: px, height: px }}

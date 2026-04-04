@@ -12,6 +12,11 @@
   line-height: 1.4;
 }
 
+.button:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
 .button:disabled {
   opacity: 0.4;
   pointer-events: none;
@@ -45,7 +50,7 @@
   color: #1B1F27;
 }
 .filled[data-accent='peach'] {
-  background: linear-gradient(135deg, var(--accent-peach), #e5a06e);
+  background: linear-gradient(135deg, var(--accent-peach), #B87340);
   color: #1B1F27;
 }
 

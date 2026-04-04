@@ -29,6 +29,7 @@ interface SpeedDialProps {
 	tooltip?: string;
 	tooltipDelay?: number;
 	tooltipDirection?: Direction;
+	shortcutKey?: string;
 	iconButtonProps?: IconButtonConfig;
 	className?: string;
 }
@@ -43,6 +44,7 @@ export default function SpeedDial({
 	tooltip,
 	tooltipDelay = 300,
 	tooltipDirection,
+	shortcutKey,
 	iconButtonProps = {},
 	className,
 }: SpeedDialProps) {
@@ -70,6 +72,18 @@ export default function SpeedDial({
 		document.addEventListener('keydown', handleKey);
 		return () => document.removeEventListener('keydown', handleKey);
 	}, [open]);
+
+	useEffect(() => {
+		if (!shortcutKey) return;
+		const handleKey = (e: KeyboardEvent) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === shortcutKey.toLowerCase()) {
+				e.preventDefault();
+				setOpen((v) => !v);
+			}
+		};
+		document.addEventListener('keydown', handleKey);
+		return () => document.removeEventListener('keydown', handleKey);
+	}, [shortcutKey]);
 
 	const handleSelect = (value: unknown) => {
 		onSelect(value);
@@ -102,24 +116,27 @@ export default function SpeedDial({
 				{open && (
 					<div
 						className={styles.options}
+						role="menu"
 						style={{
 							flexDirection: axis === 'vertical' ? 'column' : 'row',
 							...getPositionStyle(direction),
 						}}
 					>
 						{options.map((option, i) => (
-							<motion.div
+							<motion.button
 								key={option.label}
 								className={styles.option}
+								role="menuitem"
+								type="button"
 								initial={{ opacity: 0, x: dir.x * -12, y: dir.y * -12, scale: 0.8 }}
 								animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
 								exit={{ opacity: 0, x: dir.x * -12, y: dir.y * -12, scale: 0.8 }}
 								transition={{ delay: i * 0.04, duration: 0.2 }}
-								onMouseDown={() => handleSelect(option.value)}
+								onClick={() => handleSelect(option.value)}
 							>
 								{option.icon && <span className={styles.optionIcon}>{option.icon}</span>}
 								<span className={styles.optionLabel}>{option.label}</span>
-							</motion.div>
+							</motion.button>
 						))}
 					</div>
 				)}

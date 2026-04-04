@@ -7,6 +7,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import useMaps from '../hooks/react-query/useMaps';
 import useMapConfig from '../hooks/react-query/useMapConfig';
 import useMapData from '../hooks/react-query/useMapData';
+import useMediaQuery from '../hooks/useMediaQuery';
 import { RecenterIcon, BackIcon, WrenchIcon, MapPinIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import Button from '../components/ui/Button';
@@ -22,6 +23,7 @@ import styles from './MapDetail.module.css';
 export default function MapDetail() {
 	const { mapId } = useParams<{ mapId: string }>();
 	const navigate = useNavigate();
+	const isMobile = useMediaQuery('(max-width: 768px)');
 	const [devError, setDevError] = useState(false);
 	const mapRef = useRef<MapRef>(null);
 	const [paneOpen, setPaneOpen] = useState(false);
@@ -78,15 +80,28 @@ export default function MapDetail() {
 			<AppHeader
 				left={
 					<div className={styles.headerLeft}>
-						<Button
-							variant="outlined"
-							accent="grayscale"
-							tooltip="Back to maps"
-							size="sm"
-							onClick={() => navigate('/maps')}
-						>
-							<BackIcon style={{ width: 14, height: 14 }} /> Back to maps
-						</Button>
+						{isMobile ? (
+							<IconButton
+								variant="outlined"
+								accent="grayscale"
+								size="sm"
+								shape="square"
+								icon={<BackIcon />}
+								onClick={() => navigate('/maps')}
+								tooltip="Back to maps"
+								aria-label="Back to maps"
+							/>
+						) : (
+							<Button
+								variant="outlined"
+								accent="grayscale"
+								tooltip="Back to maps"
+								size="sm"
+								onClick={() => navigate('/maps')}
+							>
+								<BackIcon style={{ width: 14, height: 14 }} /> Back to maps
+							</Button>
+						)}
 						{mapRow && (
 							<h1 className={styles.headerTitle}>
 								<MapPinIcon className={styles.headerIcon} /> {mapRow.label}
@@ -97,7 +112,7 @@ export default function MapDetail() {
 			/>
 
 			<ErrorBoundary message={errorMsg}>
-				<main className={styles.mapContainer}>
+				<main id="main-content" className={styles.mapContainer}>
 					{Boolean(devError || mapNotFound) && <ErrorThrower message={errorMsg} />}
 					<AnimatePresence mode="wait">
 						{isLoading ? (
@@ -202,7 +217,8 @@ export default function MapDetail() {
 					onSelect={handleDevAction}
 					direction="top-left"
 					closeOnSelect={false}
-					tooltip="Developer actions"
+					tooltip="Developer actions [⌘+D]"
+					shortcutKey="d"
 					tooltipDirection="right"
 					iconButtonProps={{ variant: 'outlined', accent: 'grayscale', shape: 'circle' }}
 				/>

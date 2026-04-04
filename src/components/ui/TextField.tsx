@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import type { Size } from './Button';
 import styles from './TextField.module.css';
 
@@ -26,11 +26,13 @@ export default forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   },
   ref,
 ) {
+  const inputId = useId();
   return (
     <div className={`${styles.wrapper} ${className ?? ''}`}>
-      {label && <label className={`${styles.label} ${styles[`label_${size}`]}`}>{label}</label>}
+      {label && <label htmlFor={inputId} className={`${styles.label} ${styles[`label_${size}`]}`}>{label}</label>}
       <input
         ref={ref}
+        id={inputId}
         className={`${styles.input} ${styles[size]}`}
         type={type}
         placeholder={placeholder}

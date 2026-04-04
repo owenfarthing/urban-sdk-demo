@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { useTheme } from '../context/ThemeContext';
-import { SunIcon, MoonIcon, StarIcon, HeartIcon } from '../components/icons';
+import { StarIcon, HeartIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
 import TextField from '../components/ui/TextField';
 import AutoComplete from '../components/ui/AutoComplete';
 import Card from '../components/ui/Card';
-import Modal from '../components/ui/Modal';
 import Slider from '../components/ui/Slider';
 import Popper from '../components/ui/Popper';
 import styles from './TestComponents.module.css';
@@ -27,11 +25,8 @@ const SAMPLE_CITIES = [
 ];
 
 export default function TestComponents() {
-	const { theme, toggleTheme } = useTheme();
-
 	const [textValue, setTextValue] = useState('');
 	const [autoValue, setAutoValue] = useState('');
-	const [modalOpen, setModalOpen] = useState(false);
 	const [sliderA, setSliderA] = useState(40);
 	const [sliderB, setSliderB] = useState(70);
 	const [popperOpen, setPopperOpen] = useState(false);
@@ -39,20 +34,9 @@ export default function TestComponents() {
 
 	return (
 		<div className={styles.page}>
-			<AppHeader
-				left={<h1 className={styles.headerTitle}>Component Library</h1>}
-				right={
-					<IconButton
-						variant="outlined"
-						accent="periwinkle"
-						icon={theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-						onClick={toggleTheme}
-						size="md"
-					/>
-				}
-			/>
+			<AppHeader left={<h1 className={styles.headerTitle}>Component Library</h1>} />
 
-			<main className={styles.main}>
+			<main id="main-content" className={styles.main}>
 				{/* Buttons */}
 				<motion.section
 					className={styles.section}
@@ -219,25 +203,6 @@ export default function TestComponents() {
 							</div>
 						</Card>
 					</div>
-				</motion.section>
-
-				{/* Modal */}
-				<motion.section
-					className={styles.section}
-					initial={{ opacity: 0, y: 16 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ delay: 0.3 }}
-				>
-					<h2 className={styles.sectionTitle}>Modal</h2>
-					<Button variant="filled" accent="periwinkle" onClick={() => setModalOpen(true)}>
-						Open Modal
-					</Button>
-					<Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Demo Modal">
-						<p>
-							This is a modal with backdrop blur, animated entry/exit, Escape key support, and overlay
-							click to close.
-						</p>
-					</Modal>
 				</motion.section>
 			</main>
 		</div>
