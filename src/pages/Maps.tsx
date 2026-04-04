@@ -3,6 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import useMaps from '../hooks/react-query/useMaps';
 import { ALL_VALUE, DEV_OPTIONS } from '../config/constants';
 import { debounce } from '../lib/utils';
+import { dedupeMapRows, getDistinctSources, filterBySearch, filterBySources, sortMapRows, type SortState } from '../lib/mapUtils';
 import { WrenchIcon, SortIcon, MapPinIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import IconButton from '../components/ui/IconButton';
@@ -19,7 +20,6 @@ import styles from './Maps.module.css';
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 1.3;
 
-type SortState = 'none' | 'asc' | 'desc';
 const SORT_CYCLE: SortState[] = ['none', 'asc', 'desc'];
 
 export default function Maps() {
@@ -58,37 +58,17 @@ export default function Maps() {
 		debouncedSetQuery(val);
 	};
 
-	const dedupedData = useMemo(() => {
-		if (!data) return [];
-		const uniqueIDs = [...new Set(data.map((r) => r.id))];
-		return uniqueIDs.map((id) => data.find((r) => r.id === id)!);
-	}, [data]);
+	const dedupedData = useMemo(() => (data ? dedupeMapRows(data) : []), [data]);
 
-	const sourceOptions: SelectOption[] = useMemo(() => {
-		const sources = [...new Set(dedupedData.map((r) => r.subLabel).filter(Boolean))];
-		return sources.sort().map((s) => ({ value: s }));
-	}, [dedupedData]);
+	const sourceOptions: SelectOption[] = useMemo(
+		() => getDistinctSources(dedupedData).map((s) => ({ value: s })),
+		[dedupedData],
+	);
 
 	const filteredResults = useMemo(() => {
-		let results = dedupedData;
-
-		if (searchQuery) {
-			const q = searchQuery.toLowerCase();
-			results = results.filter((r) => r.label.toLowerCase().includes(q));
-		}
-
-		const isAll = selectedSources.includes(ALL_VALUE);
-		if (!isAll && selectedSources.length > 0) {
-			results = results.filter((r) => selectedSources.includes(r.subLabel));
-		}
-
-		if (sortState === 'asc') {
-			results = [...results].sort((a, b) => a.label.localeCompare(b.label));
-		} else if (sortState === 'desc') {
-			results = [...results].sort((a, b) => b.label.localeCompare(a.label));
-		}
-
-		return results;
+		const searched = filterBySearch(dedupedData, searchQuery);
+		const sourced = filterBySources(searched, selectedSources);
+		return sortMapRows(sourced, sortState);
 	}, [dedupedData, searchQuery, selectedSources, sortState]);
 
 	const zoom = MIN_ZOOM + (zoomPct / 100) * (MAX_ZOOM - MIN_ZOOM);
