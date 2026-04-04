@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { ALL_VALUE } from '../../config/constants';
+import { resolveMultiSelect } from '../../lib/selectUtils';
 import { ChevronIcon, CheckIcon } from '../icons';
 import Tooltip from './Tooltip';
 import styles from './Select.module.css';
@@ -83,28 +84,7 @@ export default function Select({
       return;
     }
 
-    // Multi-select logic
-    if (optionValue === ALL_VALUE) {
-      onChange([ALL_VALUE]);
-      return;
-    }
-
-    const current = selectedValues.filter((v) => v !== ALL_VALUE);
-    const isSelected = current.includes(optionValue);
-    let next: string[];
-
-    if (isSelected) {
-      next = current.filter((v) => v !== optionValue);
-    } else {
-      next = [...current, optionValue];
-    }
-
-    // If nothing selected, fall back to All
-    if (next.length === 0 && includeAll) {
-      onChange([ALL_VALUE]);
-    } else {
-      onChange(next);
-    }
+    onChange(resolveMultiSelect(optionValue, selectedValues, includeAll));
   };
 
   const isOptionSelected = (optionValue: string) => {

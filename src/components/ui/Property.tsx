@@ -14,7 +14,7 @@ interface PropertyProps {
   valueFormatter?: (value: string | number | boolean) => string;
 }
 
-function autoFormat(value: string | number | boolean, dataType: DataType): string {
+export function autoFormat(value: string | number | boolean, dataType: DataType): string {
   if (dataType === 'amount' && typeof value === 'number') return formatAmount(value);
   if (dataType === 'integer' && typeof value === 'number') return formatInteger(value);
   if (dataType === 'date' && (typeof value === 'string' || typeof value === 'number')) return formatDate(value);
