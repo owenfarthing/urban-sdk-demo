@@ -9,6 +9,7 @@ interface PopperProps {
   onClose: () => void;
   anchorEl: HTMLElement | null;
   placement?: Placement;
+  disableClickAway?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -56,6 +57,7 @@ export default function Popper({
   onClose,
   anchorEl,
   placement = 'bottom',
+  disableClickAway = false,
   children,
   className,
 }: PopperProps) {
@@ -81,7 +83,7 @@ export default function Popper({
   }, [open, updatePos]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || disableClickAway) return;
     const handleMouseDown = (e: MouseEvent) => {
       if (
         popperRef.current &&
@@ -94,7 +96,7 @@ export default function Popper({
     };
     document.addEventListener('mousedown', handleMouseDown);
     return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [open, anchorEl]);
+  }, [open, anchorEl, disableClickAway]);
 
   useEffect(() => {
     if (!open) return;

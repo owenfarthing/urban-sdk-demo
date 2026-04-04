@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import { useParams, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
@@ -7,10 +7,11 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import useMaps from '../hooks/react-query/useMaps';
 import useMapConfig from '../hooks/react-query/useMapConfig';
 import useMapData from '../hooks/react-query/useMapData';
-import { RecenterIcon, BackIcon, WrenchIcon } from '../components/icons';
+import { RecenterIcon, BackIcon, WrenchIcon, MapPinIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
+import DetailsPanel from '../components/maps/DetailsPanel';
 import LoadingIndicator from '../components/ui/LoadingIndicator';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorThrower from '../components/ui/ErrorThrower';
@@ -23,16 +24,28 @@ export default function MapDetail() {
 	const navigate = useNavigate();
 	const [devError, setDevError] = useState(false);
 	const mapRef = useRef<MapRef>(null);
+	const [paneOpen, setPaneOpen] = useState(false);
+	const hasAutoOpened = useRef(false);
 
-	const { data: samples, isLoading: samplesLoading } = useMaps();
+	const { data: samples, isFetching: samplesLoading } = useMaps();
 
 	const mapRow = useMemo(() => {
 		if (!samples) return null;
 		return samples.find((r) => r.id === mapId) ?? null;
 	}, [samples, mapId]);
 
-	const { data: config, isLoading: configLoading, refetch: refetchConfig } = useMapConfig(mapRow?.configUrl);
-	const { data: geoData, isLoading: dataLoading, refetch: refetchData } = useMapData(mapRow?.dataUrl);
+	const { data: config, isFetching: configLoading, refetch: refetchConfig } = useMapConfig(mapRow?.configUrl);
+	const { data: geoData, isFetching: dataLoading, refetch: refetchData } = useMapData(mapRow?.dataUrl);
+
+	const isLoading = samplesLoading || configLoading || dataLoading;
+	const mapReady = !isLoading && !!config && !!geoData;
+
+	useEffect(() => {
+		if (mapReady && !hasAutoOpened.current) {
+			hasAutoOpened.current = true;
+			setPaneOpen(true);
+		}
+	}, [mapReady]);
 
 	const recenter = useCallback(() => {
 		if (!config || !mapRef.current) return;
@@ -49,7 +62,6 @@ export default function MapDetail() {
 		}
 	};
 
-	const isLoading = samplesLoading || configLoading || dataLoading;
 	const mapNotFound = !samplesLoading && samples && !mapRow;
 	const mapStyle = config?.config.mapStyle.styleType ?? 'dark';
 	const styleUrl = MAPBOX_STYLE_MAP[mapStyle] ?? MAPBOX_STYLE_MAP.dark;
@@ -66,10 +78,20 @@ export default function MapDetail() {
 			<AppHeader
 				left={
 					<div className={styles.headerLeft}>
-						<Button variant="outlined" accent="steel" size="sm" onClick={() => navigate('/maps')}>
+						<Button
+							variant="outlined"
+							accent="grayscale"
+							tooltip="Back to maps"
+							size="sm"
+							onClick={() => navigate('/maps')}
+						>
 							<BackIcon style={{ width: 14, height: 14 }} /> Back to maps
 						</Button>
-						{mapRow && <h1 className={styles.headerTitle}>{mapRow.label}</h1>}
+						{mapRow && (
+							<h1 className={styles.headerTitle}>
+								<MapPinIcon className={styles.headerIcon} /> {mapRow.label}
+							</h1>
+						)}
 					</div>
 				}
 			/>
@@ -149,10 +171,19 @@ export default function MapDetail() {
 										/>
 									</Source>
 								</Map>
+
+								{mapRow && (
+									<DetailsPanel
+										mapRow={mapRow}
+										open={paneOpen}
+										onToggle={() => setPaneOpen((v) => !v)}
+									/>
+								)}
+
 								<div className={styles.recenterButton}>
 									<IconButton
-										variant="filled"
-										accent="primary"
+										variant="outlined"
+										accent="grayscale"
 										icon={<RecenterIcon />}
 										onClick={recenter}
 										tooltip="Reset view"
@@ -173,7 +204,7 @@ export default function MapDetail() {
 					closeOnSelect={false}
 					tooltip="Developer actions"
 					tooltipDirection="right"
-					iconButtonProps={{ variant: 'filled', accent: 'primary', shape: 'circle' }}
+					iconButtonProps={{ variant: 'outlined', accent: 'grayscale', shape: 'circle' }}
 				/>
 			</div>
 		</motion.div>

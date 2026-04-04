@@ -1,4 +1,4 @@
-import { type MouseEventHandler } from 'react';
+import { forwardRef, type MouseEventHandler, type Ref } from 'react';
 import { motion, type Transition, type TargetAndTransition } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Direction } from '../../types/types';
@@ -22,27 +22,32 @@ interface IconButtonProps {
   tooltipDirection?: Direction;
   animation?: { animate: TargetAndTransition; transition?: Transition };
   className?: string;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-export default function IconButton({
-  variant = 'filled',
-  accent = 'teal',
-  size = 'md',
-  shape = 'circle',
-  active = false,
-  icon,
-  onClick,
-  disabled = false,
-  tooltip,
-  tooltipDelay = 300,
-  tooltipDirection,
-  animation,
-  className,
-}: IconButtonProps) {
+export default forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  {
+    variant = 'filled',
+    accent = 'teal',
+    size = 'md',
+    shape = 'circle',
+    active = false,
+    icon,
+    onClick,
+    disabled = false,
+    tooltip,
+    tooltipDelay = 300,
+    tooltipDirection,
+    animation,
+    className,
+  },
+  ref,
+) {
   const px = SIZE_MAP[size];
 
   const button = (
     <motion.button
+      ref={ref}
       className={`${styles.iconButton} ${styles[variant]} ${styles[shape]} ${active ? styles.active : ''} ${className ?? ''}`}
       data-accent={accent}
       onClick={onClick}
@@ -62,4 +67,4 @@ export default function IconButton({
   }
 
   return button;
-}
+});

@@ -10,7 +10,7 @@ export type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
   variant?: 'filled' | 'outlined';
-  accent?: Accent;
+  accent?: Accent | 'grayscale';
   size?: Size;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
