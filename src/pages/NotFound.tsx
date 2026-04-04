@@ -8,8 +8,8 @@ export default function NotFound() {
 			<Card variant="outlined" padding={32}>
 				<div className={styles.content}>
 					<h2 className={styles.title}>This page does not exist.</h2>
-					<Link to="/home" className={styles.link}>
-						Go to Home
+					<Link to="/maps" className={styles.link}>
+						Go to Maps
 					</Link>
 				</div>
 			</Card>

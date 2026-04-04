@@ -1,66 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup } from 'motion/react';
-import useFetch from '../hooks/useFetch';
-import { type MapRow } from '../types/types';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import useMaps from '../hooks/react-query/useMaps';
+import { ALL_VALUE, DEV_OPTIONS } from '../config/constants';
 import { debounce } from '../lib/utils';
+import { WrenchIcon, SortIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import IconButton from '../components/ui/IconButton';
 import Card from '../components/ui/Card';
 import Slider from '../components/ui/Slider';
 import TextField from '../components/ui/TextField';
 import Select, { type SelectOption } from '../components/ui/Select';
-import ThemeToggle from '../components/ui/ThemeToggle';
-import MapCard, { MapCardSkeleton } from '../components/home/MapCard';
-import SpeedDial, { type SpeedDialOption } from '../components/ui/SpeedDial';
+import MapCard, { MapCardSkeleton } from '../components/maps/MapCard';
+import SpeedDial from '../components/ui/SpeedDial';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorThrower from '../components/ui/ErrorThrower';
-import styles from './Home.module.css';
+import styles from './Maps.module.css';
 
-const ALL_VALUE = '__all__';
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 1.3;
 
 type SortState = 'none' | 'asc' | 'desc';
 const SORT_CYCLE: SortState[] = ['none', 'asc', 'desc'];
 
-const WrenchIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2}
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-	</svg>
-);
-
-const DEV_OPTIONS: SpeedDialOption[] = [
-	{ label: 'Throw error', value: 'error' },
-	{ label: 'Refresh data', value: 'refresh' },
-];
-
-const SortIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2}
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<path d="M7 4v16" />
-		<path d="M7 4l-3 3" />
-		<path d="M7 4l3 3" />
-		<path d="M17 20V4" />
-		<path d="M17 20l-3-3" />
-		<path d="M17 20l3-3" />
-	</svg>
-);
-
-export default function Home() {
-	const { data, error, isLoading, refetch } = useFetch<MapRow[]>('https://cdn.urbansdk.com/exampledata/samples.json');
+export default function Maps() {
+	const { data, error, isLoading, refetch } = useMaps();
 	const [zoomPct, setZoomPct] = useState(50);
 	const [searchInput, setSearchInput] = useState('');
 	const [searchQuery, setSearchQuery] = useState('');
@@ -132,7 +95,13 @@ export default function Home() {
 	const controlsDisabled = isLoading || devError || !!error;
 
 	return (
-		<div className={styles.page}>
+		<motion.div
+			className={styles.page}
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0 }}
+			transition={{ duration: 0.25 }}
+		>
 			<AppHeader
 				left={<h1 className={styles.headerTitle}>Urban SDK Demo</h1>}
 				right={
@@ -172,7 +141,6 @@ export default function Home() {
 							disabled={controlsDisabled}
 							tooltip="Source"
 						/>
-						<ThemeToggle />
 					</div>
 				}
 			/>
@@ -211,9 +179,10 @@ export default function Home() {
 					direction="top-left"
 					closeOnSelect={false}
 					tooltip="Developer actions"
-					iconButtonProps={{ variant: 'filled', accent: 'teal', shape: 'circle' }}
+					tooltipDirection="right"
+					iconButtonProps={{ variant: 'filled', accent: 'primary', shape: 'circle' }}
 				/>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

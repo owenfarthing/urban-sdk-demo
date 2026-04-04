@@ -1,4 +1,5 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
+import type { Direction } from '../../types/types';
 import type { Accent } from './Button';
 import Tooltip from './Tooltip';
 import styles from './Slider.module.css';
@@ -14,6 +15,7 @@ interface SliderProps {
   disabled?: boolean;
   tooltip?: string;
   tooltipDelay?: number;
+  tooltipDirection?: Direction;
   className?: string;
 }
 
@@ -35,6 +37,7 @@ export default function Slider({
   disabled = false,
   tooltip,
   tooltipDelay = 300,
+  tooltipDirection,
   className,
 }: SliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,7 @@ export default function Slider({
   return (
     <div className={`${styles.wrapper} ${disabled ? styles.disabled : ''} ${className ?? ''}`}>
       {label && <label className={styles.label}>{label}</label>}
-      {tooltip ? <Tooltip content={tooltip} delay={tooltipDelay}>{trackEl}</Tooltip> : trackEl}
+      {tooltip ? <Tooltip content={tooltip} delay={tooltipDelay} direction={tooltipDirection}>{trackEl}</Tooltip> : trackEl}
     </div>
   );
 }

@@ -1,6 +1,7 @@
-import { forwardRef } from 'react';
+import { forwardRef, type MouseEventHandler } from 'react';
 import { motion } from 'motion/react';
 import type { ReactNode, Ref } from 'react';
+import type { Direction } from '../../types/types';
 import Tooltip from './Tooltip';
 import styles from './Button.module.css';
 
@@ -11,11 +12,12 @@ interface ButtonProps {
   variant?: 'filled' | 'outlined';
   accent?: Accent;
   size?: Size;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
   children: ReactNode;
   tooltip?: string;
   tooltipDelay?: number;
+  tooltipDirection?: Direction;
   className?: string;
   ref?: Ref<HTMLButtonElement>;
 }
@@ -30,6 +32,7 @@ export default forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     children,
     tooltip,
     tooltipDelay = 300,
+    tooltipDirection,
     className,
   },
   ref,
@@ -49,7 +52,7 @@ export default forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   );
 
   if (tooltip) {
-    return <Tooltip content={tooltip} delay={tooltipDelay}>{button}</Tooltip>;
+    return <Tooltip content={tooltip} delay={tooltipDelay} direction={tooltipDirection}>{button}</Tooltip>;
   }
 
   return button;

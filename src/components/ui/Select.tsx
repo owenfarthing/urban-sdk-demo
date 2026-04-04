@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import type { Direction } from '../../types/types';
+import { ALL_VALUE } from '../../config/constants';
+import { ChevronIcon, CheckIcon } from '../icons';
 import Tooltip from './Tooltip';
 import styles from './Select.module.css';
 
@@ -22,23 +25,11 @@ interface SelectProps {
   disabled?: boolean;
   tooltip?: string;
   tooltipDelay?: number;
+  tooltipDirection?: Direction;
   renderValue?: (selected: SelectOption[]) => ReactNode;
   className?: string;
 }
 
-const ALL_VALUE = '__all__';
-
-const ChevronIcon = () => (
-  <svg className={styles.chevron} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-    <polyline points="6 9 12 15 18 9" />
-  </svg>
-);
-
-const CheckIcon = () => (
-  <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
 
 export default function Select({
   options: rawOptions,
@@ -53,6 +44,7 @@ export default function Select({
   disabled = false,
   tooltip,
   tooltipDelay = 300,
+  tooltipDirection,
   renderValue,
   className,
 }: SelectProps) {
@@ -62,7 +54,7 @@ export default function Select({
   const options = useMemo(() => {
     if (includeAll) return [{ value: ALL_VALUE, label: allLabel }, ...rawOptions];
     return rawOptions;
-  }, [rawOptions, includeAll]);
+  }, [rawOptions, includeAll, allLabel]);
 
   const selectedValues = useMemo(() => {
     if (multi) return Array.isArray(value) ? value : [value];
@@ -82,7 +74,7 @@ export default function Select({
     if (isAllSelected) return allLabel;
     if (selectedOptions.length === 1) return selectedOptions[0].label ?? selectedOptions[0].value;
     return `${selectedOptions.length} selected`;
-  }, [selectedOptions, renderValue, placeholder, isAllSelected]);
+  }, [selectedOptions, renderValue, placeholder, isAllSelected, allLabel]);
 
   const handleSelect = (optionValue: string) => {
     if (!multi) {
@@ -133,14 +125,14 @@ export default function Select({
   const trigger = (
     <button className={styles.trigger} onClick={() => !disabled && setOpen((v) => !v)} disabled={disabled} type="button">
       <span className={styles.triggerText}>{displayText}</span>
-      <ChevronIcon />
+      <ChevronIcon className={styles.chevron} />
     </button>
   );
 
   return (
     <div ref={wrapperRef} className={`${styles.wrapper} ${className ?? ''}`}>
       {label && <label className={styles.label}>{label}</label>}
-      {tooltip ? <Tooltip content={tooltip} delay={tooltipDelay}>{trigger}</Tooltip> : trigger}
+      {tooltip ? <Tooltip content={tooltip} delay={tooltipDelay} direction={tooltipDirection}>{trigger}</Tooltip> : trigger}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -160,7 +152,7 @@ export default function Select({
                 >
                   {multi && (
                     <span className={`${styles.checkbox} ${selected ? styles.checkboxChecked : ''}`}>
-                      {selected && <CheckIcon />}
+                      {selected && <CheckIcon className={styles.checkIcon} />}
                     </span>
                   )}
                   {option.icon && <span className={styles.optionIcon}>{option.icon}</span>}
