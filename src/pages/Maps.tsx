@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import useMaps from '../hooks/react-query/useMaps';
 import { useIsMobile } from '../hooks/useMediaQuery';
@@ -43,7 +43,7 @@ export default function Maps() {
 	const [devError, setDevError] = useState(false);
 	const [filterOpen, setFilterOpen] = useState(false);
 	const searchRef = useRef<HTMLInputElement>(null);
-	const filterAnchorRef = useRef<HTMLButtonElement>(null);
+	const [filterAnchorEl, setFilterAnchorEl] = useState<HTMLButtonElement | null>(null);
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,13 +56,16 @@ export default function Maps() {
 		return () => document.removeEventListener('keydown', handleKeyDown);
 	}, []);
 
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const debouncedSetQuery = useMemo(() => debounce((val: string) => setSearchQuery(val), 500), []);
 
 	const handleSearchChange = (val: string) => {
 		setSearchInput(val);
 		debouncedSetQuery(val);
 	};
+
+	const handleSourceChange = useCallback((value: string | string[]) => {
+		setSelectedSources(Array.isArray(value) ? value : [value]);
+	}, []);
 
 	const dedupedData = useMemo(() => (data ? dedupeMapRows(data) : []), [data]);
 
@@ -79,6 +82,9 @@ export default function Maps() {
 
 	const zoom = MIN_ZOOM + (zoomPct / 100) * (MAX_ZOOM - MIN_ZOOM);
 	const controlsDisabled = isLoading || devError || !!error;
+	const filterAnchorRef = useCallback((node: HTMLButtonElement | null) => {
+		setFilterAnchorEl(node);
+	}, []);
 
 	const sortButton = (
 		<IconButton
@@ -111,7 +117,7 @@ export default function Maps() {
 			<Select
 				options={sourceOptions}
 				value={selectedSources}
-				onChange={(v) => setSelectedSources(Array.isArray(v) ? v : [v])}
+				onChange={handleSourceChange}
 				multi
 				includeAll
 				allLabel="All sources"
@@ -156,7 +162,7 @@ export default function Maps() {
 							<Popper
 								open={filterOpen}
 								onClose={() => setFilterOpen(false)}
-								anchorEl={filterAnchorRef.current}
+								anchorEl={filterAnchorEl}
 								placement="bottom-right"
 								className={styles.filterPopper}
 							>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction } from '../../types/types';
 import { getPositionInPixels } from '../../lib/positionUtils';
@@ -27,10 +27,16 @@ export default function Popper({
 }: PopperProps) {
   const popperRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<HTMLElement | null>(anchorEl);
-  anchorRef.current = anchorEl;
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
   const [pos, setPos] = useState<{ top: number; left: number; transformOrigin: string } | null>(null);
+
+  useEffect(() => {
+    anchorRef.current = anchorEl;
+  }, [anchorEl]);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const updatePos = useCallback(() => {
     if (!anchorEl || !popperRef.current) return;
@@ -51,7 +57,8 @@ export default function Popper({
   }, [open, updatePos]);
 
   const handleClose = useCallback(() => onCloseRef.current(), []);
-  useClickOutside([popperRef, anchorRef], handleClose, open && !disableClickAway);
+  const clickAwayRefs = useMemo(() => [popperRef, anchorRef], []);
+  useClickOutside(clickAwayRefs, handleClose, open && !disableClickAway);
   useEscapeKey(handleClose, open);
 
   return (

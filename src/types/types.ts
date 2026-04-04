@@ -1,3 +1,5 @@
+export type AutoFormatDataType = 'amount' | 'integer' | 'date' | 'text';
+
 export interface MapRow {
 	id: string;
 	label: string;

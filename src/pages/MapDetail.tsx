@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import { useParams, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
@@ -32,10 +32,7 @@ export default function MapDetail() {
 
 	const { data: samples, isLoading: samplesLoading } = useMaps();
 
-	const mapRow = useMemo(() => {
-		if (!samples) return null;
-		return samples.find((r) => r.id === mapId) ?? null;
-	}, [samples, mapId]);
+	const mapRow = samples?.find((r) => r.id === mapId) ?? null;
 
 	const { data: config, isLoading: configLoading } = useMapConfig(mapRow?.configUrl);
 	const { data: geoData, isLoading: dataLoading } = useMapData(mapRow?.dataUrl);
@@ -44,17 +41,17 @@ export default function MapDetail() {
 	const mapReady = !isLoading && !!config && !!geoData;
 
 	useEffect(() => {
-		if (mapReady && !hasAutoOpened.current) {
-			hasAutoOpened.current = true;
-			setPaneOpen(true);
-		}
+		if (!mapReady || hasAutoOpened.current) return;
+		hasAutoOpened.current = true;
+		const frame = requestAnimationFrame(() => setPaneOpen(true));
+		return () => cancelAnimationFrame(frame);
 	}, [mapReady]);
 
-	const recenter = useCallback(() => {
+	const recenter = () => {
 		if (!config || !mapRef.current) return;
 		const { longitude, latitude, zoom, bearing, pitch } = config.config.mapState;
 		mapRef.current.flyTo({ center: [longitude, latitude], zoom, bearing, pitch, duration: 1500 });
-	}, [config]);
+	};
 
 	const mapNotFound = !samplesLoading && samples && !mapRow;
 	const mapStyle = config?.config.mapStyle.styleType ?? 'dark';

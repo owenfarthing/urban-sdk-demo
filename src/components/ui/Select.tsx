@@ -133,7 +133,9 @@ export default function Select({
   };
 
   useEffect(() => {
-    if (open) setActiveIndex(0);
+    if (!open) return;
+    const frame = requestAnimationFrame(() => setActiveIndex(0));
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   const closeMenu = useCallback(() => setOpen(false), []);

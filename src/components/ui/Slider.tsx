@@ -1,4 +1,4 @@
-import { useRef, useCallback, useEffect, useState, useId } from 'react';
+import { useRef, useEffect, useState, useId } from 'react';
 import type { Direction } from '../../types/types';
 import { resolveSliderValueFromRatio, stepSliderValue } from '../../lib/sliderUtils';
 import type { Accent } from './Button';
@@ -47,16 +47,13 @@ export default function Slider({
 
   const pct = ((value - min) / (max - min)) * 100;
 
-  const resolve = useCallback(
-    (clientX: number) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const rect = track.getBoundingClientRect();
-      const ratio = (clientX - rect.left) / rect.width;
-      onChange(resolveSliderValueFromRatio(ratio, { min, max, step }));
-    },
-    [min, max, step, onChange],
-  );
+  const resolve = (clientX: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = (clientX - rect.left) / rect.width;
+    onChange(resolveSliderValueFromRatio(ratio, { min, max, step }));
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (disabled) return;
