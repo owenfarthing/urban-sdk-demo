@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import type { Direction, Align } from '../../types/types';
+import { parseDirection, autoPosition } from '../../lib/positionUtils';
 import styles from './Tooltip.module.css';
 
 interface TooltipProps {
 	content: string;
 	delay?: number;
+	direction?: Direction;
 	children: ReactNode;
 }
 
 type Position = 'top' | 'bottom' | 'left' | 'right';
-type Align = 'center' | 'start' | 'end';
 
 const POSITION_CLASS: Record<Position, string> = {
 	top: styles.top,
@@ -24,7 +26,7 @@ const ALIGN_CLASS: Record<Align, string> = {
 	end: styles.alignEnd,
 };
 
-export default function Tooltip({ content, delay = 0, children }: TooltipProps) {
+export default function Tooltip({ content, delay = 0, direction, children }: TooltipProps) {
 	const [visible, setVisible] = useState(false);
 	const [position, setPosition] = useState<Position>('top');
 	const [align, setAlign] = useState<Align>('center');
@@ -32,22 +34,17 @@ export default function Tooltip({ content, delay = 0, children }: TooltipProps) 
 	const wrapperRef = useRef<HTMLDivElement>(null);
 
 	const show = () => {
+		if (!content) return;
 		timerRef.current = setTimeout(() => {
-			if (wrapperRef.current) {
-				const rect = wrapperRef.current.getBoundingClientRect();
-
-				// Determine vertical position
-				if (rect.top < 40) setPosition('bottom');
-				else if (rect.bottom > window.innerHeight - 40) setPosition('top');
-				else if (rect.left < 40 && rect.right < window.innerWidth - 40) setPosition('right');
-				else if (rect.right > window.innerWidth - 40 && rect.left > 40) setPosition('left');
-				else setPosition('top');
-
-				// Determine horizontal alignment for top/bottom
-				const centerX = rect.left + rect.width / 2;
-				if (centerX < 100) setAlign('start');
-				else if (centerX > window.innerWidth - 100) setAlign('end');
-				else setAlign('center');
+			if (direction) {
+				const parsed = parseDirection(direction);
+				const base = direction.startsWith('top') ? 'top' : direction.startsWith('bottom') ? 'bottom' : direction;
+				setPosition(base as Position);
+				setAlign(parsed.align);
+			} else if (wrapperRef.current) {
+				const result = autoPosition(wrapperRef.current.getBoundingClientRect());
+				setPosition(result.position);
+				setAlign(result.align);
 			}
 			setVisible(true);
 		}, delay);

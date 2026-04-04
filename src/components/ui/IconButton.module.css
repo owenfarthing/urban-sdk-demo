@@ -98,6 +98,21 @@
   color: var(--accent-peach);
 }
 
+/* Primary — uses theme background */
+.filled[data-accent='primary'] {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.outlined[data-accent='primary'] {
+  border-color: var(--border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.outlined[data-accent='primary']:hover {
+  border-color: var(--border-strong);
+}
+
 /* Active state for grayscale — use primary text color */
 .outlined.active[data-accent='grayscale'] {
   border-color: var(--text-primary);

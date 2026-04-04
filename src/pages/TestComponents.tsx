@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useTheme } from '../context/ThemeContext';
+import { SunIcon, MoonIcon, StarIcon, HeartIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import Button from '../components/ui/Button';
 import IconButton from '../components/ui/IconButton';
@@ -11,38 +12,6 @@ import Modal from '../components/ui/Modal';
 import Slider from '../components/ui/Slider';
 import Popper from '../components/ui/Popper';
 import styles from './TestComponents.module.css';
-
-const SunIcon = () => (
-	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-		<circle cx="12" cy="12" r="5" />
-		<line x1="12" y1="1" x2="12" y2="3" />
-		<line x1="12" y1="21" x2="12" y2="23" />
-		<line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-		<line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-		<line x1="1" y1="12" x2="3" y2="12" />
-		<line x1="21" y1="12" x2="23" y2="12" />
-		<line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-		<line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-	</svg>
-);
-
-const MoonIcon = () => (
-	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-		<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-	</svg>
-);
-
-const StarIcon = () => (
-	<svg viewBox="0 0 24 24" fill="currentColor">
-		<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-	</svg>
-);
-
-const HeartIcon = () => (
-	<svg viewBox="0 0 24 24" fill="currentColor">
-		<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-	</svg>
-);
 
 const SAMPLE_CITIES = [
 	'Jacksonville',
