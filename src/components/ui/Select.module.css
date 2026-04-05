@@ -96,7 +96,6 @@
   color: var(--text-primary);
   cursor: pointer;
   transition: background-color var(--transition-fast);
-  white-space: nowrap;
 }
 
 .option:hover,
@@ -143,6 +142,6 @@
 }
 
 .optionText {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }

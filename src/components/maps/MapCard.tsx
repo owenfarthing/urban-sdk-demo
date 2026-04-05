@@ -5,6 +5,7 @@ import { ArrowRightIcon, DataSourceIcon } from '../icons';
 import Image from '../ui/Image';
 import Skeleton from '../ui/Skeleton';
 import styles from './MapCard.module.css';
+import { useCanHover } from '../../hooks/useMediaQuery';
 
 const BASE_WIDTH = 300;
 const BASE_IMAGE_HEIGHT = 180;
@@ -15,6 +16,7 @@ interface MapCardProps extends MapRow {
 
 export default function MapCard({ id, label, imageUrl, description, subLabel, zoom = 1 }: MapCardProps) {
 	const navigate = useNavigate();
+	const canHover = useCanHover();
 	const width = BASE_WIDTH * zoom;
 	const imageHeight = BASE_IMAGE_HEIGHT * zoom;
 
@@ -35,9 +37,11 @@ export default function MapCard({ id, label, imageUrl, description, subLabel, zo
 		>
 			<div className={styles.imageWrapper} style={{ height: imageHeight }}>
 				<Image src={imageUrl} alt={description} width="100%" height="100%" />
-				<div className={styles.arrowOverlay}>
-					<ArrowRightIcon className={styles.arrowIcon} />
-				</div>
+				{canHover && (
+					<div className={styles.arrowOverlay}>
+						<ArrowRightIcon className={styles.arrowIcon} />
+					</div>
+				)}
 			</div>
 			<div className={styles.content}>
 				<span className={styles.label}>{label}</span>

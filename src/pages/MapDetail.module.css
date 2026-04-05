@@ -2,6 +2,7 @@
 	min-height: 100svh;
 	display: flex;
 	flex-direction: column;
+	padding-top: 56px;
 }
 
 .headerLeft {
@@ -21,14 +22,23 @@
 	align-items: center;
 	gap: 6px;
 	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
 	white-space: nowrap;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.headerTitle::-webkit-scrollbar {
+	display: none;
 }
 
 @media (max-width: 768px) {
 	.headerLeft {
 		gap: 10px;
+	}
+	.headerTitle {
+		max-width: 85%;
 	}
 }
 
@@ -49,11 +59,13 @@
 	display: flex;
 }
 
-.loadingWrapper {
-	flex: 1;
+.loadingOverlay {
+	position: absolute;
+	inset: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	z-index: 20;
 }
 
 .recenterButton {

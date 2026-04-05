@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Direction, Align } from '../../types/types';
 import { parseDirection, autoPosition } from '../../lib/positionUtils';
+import { useCanHover } from '../../hooks/useMediaQuery';
 import styles from './Tooltip.module.css';
 
 interface TooltipProps {
@@ -27,6 +28,7 @@ const ALIGN_CLASS: Record<Align, string> = {
 };
 
 export default function Tooltip({ content, delay = 0, direction, children }: TooltipProps) {
+	const canHover = useCanHover();
 	const tooltipId = useId();
 	const [visible, setVisible] = useState(false);
 	const [position, setPosition] = useState<Position>('top');
@@ -61,6 +63,8 @@ export default function Tooltip({ content, delay = 0, direction, children }: Too
 	}, []);
 
 	const isVertical = position === 'top' || position === 'bottom';
+
+	if (!canHover) return <>{children}</>;
 
 	return (
 		<div
