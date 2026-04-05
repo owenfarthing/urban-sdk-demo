@@ -30,6 +30,7 @@ interface SelectProps {
   tooltipDirection?: Direction;
   renderValue?: (selected: SelectOption[]) => ReactNode;
   className?: string;
+  maxMenuWidth?: number | string;
 }
 
 export default function Select({
@@ -48,6 +49,7 @@ export default function Select({
   tooltipDirection,
   renderValue,
   className,
+  maxMenuWidth,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -166,6 +168,7 @@ export default function Select({
         {open && (
           <motion.div
             className={`${styles.dropdown} ${styles[`align_${menuAlign}`]}`}
+            style={maxMenuWidth !== undefined ? { maxWidth: maxMenuWidth } : undefined}
             role="listbox"
             aria-multiselectable={multi || undefined}
             initial={{ opacity: 0, y: -4 }}

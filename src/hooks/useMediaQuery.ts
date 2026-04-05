@@ -20,4 +20,5 @@ export default function useMediaQuery(query: string): boolean {
 	return matches;
 }
 
-export const useIsMobile = () => useMediaQuery('(max-width: 768px)');
+export const useIsMobileWidth = () => useMediaQuery('(max-width: 768px)');
+export const useCanHover = () => useMediaQuery('(hover: hover)');

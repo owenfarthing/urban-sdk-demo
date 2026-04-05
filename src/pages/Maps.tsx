@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import useMaps from '../hooks/react-query/useMaps';
-import { useIsMobile } from '../hooks/useMediaQuery';
+import { useIsMobileWidth } from '../hooks/useMediaQuery';
 import { ALL_VALUE } from '../config/constants';
 import { debounce } from '../lib/utils';
 import {
@@ -33,7 +33,7 @@ const SORT_CYCLE: SortState[] = ['none', 'asc', 'desc'];
 
 export default function Maps() {
 	const { data, error, isLoading } = useMaps();
-	const isMobile = useIsMobile();
+	const isMobile = useIsMobileWidth();
 	const [zoomPct, setZoomPct] = useState(50);
 	const [searchInput, setSearchInput] = useState('');
 	const [searchQuery, setSearchQuery] = useState('');
@@ -108,7 +108,7 @@ export default function Maps() {
 		<>
 			<TextField
 				ref={searchRef}
-				placeholder="Search maps... [⌘+J]"
+				placeholder={`Search maps...${isMobile ? '' : ' [⌘+J]'}`}
 				value={searchInput}
 				onChange={handleSearchChange}
 				size="sm"
@@ -125,6 +125,7 @@ export default function Maps() {
 				placeholder="Source"
 				disabled={controlsDisabled}
 				tooltip="Source"
+				maxMenuWidth={isMobile ? 200 : undefined}
 			/>
 		</>
 	);

@@ -7,7 +7,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import useMaps from '../hooks/react-query/useMaps';
 import useMapConfig from '../hooks/react-query/useMapConfig';
 import useMapData from '../hooks/react-query/useMapData';
-import { useIsMobile } from '../hooks/useMediaQuery';
+import { useIsMobileWidth } from '../hooks/useMediaQuery';
 import { RecenterIcon, BackIcon, MapPinIcon } from '../components/icons';
 import AppHeader from '../components/ui/AppHeader';
 import Button from '../components/ui/Button';
@@ -24,11 +24,12 @@ import styles from './MapDetail.module.css';
 export default function MapDetail() {
 	const { mapId } = useParams<{ mapId: string }>();
 	const navigate = useNavigate();
-	const isMobile = useIsMobile();
+	const isMobile = useIsMobileWidth();
 	const [devError, setDevError] = useState(false);
 	const mapRef = useRef<MapRef>(null);
 	const [paneOpen, setPaneOpen] = useState(false);
 	const hasAutoOpened = useRef(false);
+	const [mapLoaded, setMapLoaded] = useState(false);
 
 	const { data: samples, isLoading: samplesLoading } = useMaps();
 
@@ -37,8 +38,12 @@ export default function MapDetail() {
 	const { data: config, isLoading: configLoading } = useMapConfig(mapRow?.configUrl);
 	const { data: geoData, isLoading: dataLoading } = useMapData(mapRow?.dataUrl);
 
-	const isLoading = samplesLoading || configLoading || dataLoading;
-	const mapReady = !isLoading && !!config && !!geoData;
+	const dataReady = !samplesLoading && !configLoading && !dataLoading && !!config && !!geoData;
+	const mapReady = dataReady && mapLoaded;
+
+	useEffect(() => {
+		setMapLoaded(false);
+	}, [mapRow?.configUrl, mapRow?.dataUrl]);
 
 	useEffect(() => {
 		if (!mapReady || hasAutoOpened.current) return;
@@ -54,6 +59,7 @@ export default function MapDetail() {
 	};
 
 	const mapNotFound = !samplesLoading && samples && !mapRow;
+	const showLoader = !mapReady && !devError && !mapNotFound;
 	const mapStyle = config?.config.mapStyle.styleType ?? 'dark';
 	const styleUrl = MAPBOX_STYLE_MAP[mapStyle] ?? MAPBOX_STYLE_MAP.dark;
 	const errorMsg = mapNotFound ? 'This map does not exist.' : "We couldn't load this map.";
@@ -93,7 +99,12 @@ export default function MapDetail() {
 						)}
 						{mapRow && (
 							<h1 className={styles.headerTitle}>
-								<MapPinIcon className={styles.headerIcon} /> {mapRow.label}
+								{!isMobile && (
+									<>
+										<MapPinIcon className={styles.headerIcon} />{' '}
+									</>
+								)}
+								{mapRow.label}
 							</h1>
 						)}
 					</div>
@@ -103,59 +114,66 @@ export default function MapDetail() {
 			<ErrorBoundary message={errorMsg}>
 				<main id="main-content" className={styles.mapContainer}>
 					{Boolean(devError || mapNotFound) && <ErrorThrower message={errorMsg} />}
-					<AnimatePresence mode="wait">
-						{isLoading ? (
-							<div key="loader" className={styles.loadingWrapper}>
-								<LoadingIndicator message="Loading map..." />
+					{config && geoData && (
+						<motion.div
+							className={styles.mapWrapper}
+							initial={{ opacity: 0 }}
+							animate={{ opacity: mapLoaded ? 1 : 0 }}
+							transition={{ duration: 0.3 }}
+						>
+							<Map
+								ref={mapRef}
+								mapboxAccessToken={MAPBOX_TOKEN}
+								initialViewState={{
+									longitude: config.config.mapState.longitude,
+									latitude: config.config.mapState.latitude,
+									zoom: config.config.mapState.zoom,
+									bearing: config.config.mapState.bearing,
+									pitch: config.config.mapState.pitch,
+								}}
+								mapStyle={styleUrl}
+								style={{ width: '100%', height: '100%' }}
+								onLoad={() => setMapLoaded(true)}
+							>
+								<Source id="map-data" type="geojson" data={geoData}>
+									{MAP_LAYERS.map((layer) => (
+										<Layer key={layer.id} {...layer} />
+									))}
+								</Source>
+							</Map>
+
+							{mapRow && (
+								<DetailsPanel
+									mapRow={mapRow}
+									open={paneOpen}
+									onToggle={() => setPaneOpen((v) => !v)}
+								/>
+							)}
+
+							<div className={styles.recenterButton}>
+								<IconButton
+									variant="outlined"
+									accent="grayscale"
+									icon={<RecenterIcon />}
+									onClick={recenter}
+									tooltip="Reset view"
+								/>
 							</div>
-						) : config && geoData ? (
+						</motion.div>
+					)}
+					<AnimatePresence>
+						{showLoader && (
 							<motion.div
-								key="map"
-								className={styles.mapWrapper}
+								key="loader"
+								className={styles.loadingOverlay}
 								initial={{ opacity: 0 }}
 								animate={{ opacity: 1 }}
 								exit={{ opacity: 0 }}
 								transition={{ duration: 0.3 }}
 							>
-								<Map
-									ref={mapRef}
-									mapboxAccessToken={MAPBOX_TOKEN}
-									initialViewState={{
-										longitude: config.config.mapState.longitude,
-										latitude: config.config.mapState.latitude,
-										zoom: config.config.mapState.zoom,
-										bearing: config.config.mapState.bearing,
-										pitch: config.config.mapState.pitch,
-									}}
-									mapStyle={styleUrl}
-									style={{ width: '100%', height: '100%' }}
-								>
-									<Source id="map-data" type="geojson" data={geoData}>
-										{MAP_LAYERS.map((layer) => (
-											<Layer key={layer.id} {...layer} />
-										))}
-									</Source>
-								</Map>
-
-								{mapRow && (
-									<DetailsPanel
-										mapRow={mapRow}
-										open={paneOpen}
-										onToggle={() => setPaneOpen((v) => !v)}
-									/>
-								)}
-
-								<div className={styles.recenterButton}>
-									<IconButton
-										variant="outlined"
-										accent="grayscale"
-										icon={<RecenterIcon />}
-										onClick={recenter}
-										tooltip="Reset view"
-									/>
-								</div>
+								<LoadingIndicator message="Loading map..." />
 							</motion.div>
-						) : null}
+						)}
 					</AnimatePresence>
 				</main>
 			</ErrorBoundary>
